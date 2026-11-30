@@ -1,31 +1,38 @@
 {
-  "id": "my-plugin",
-  "name": "My Custom Plugin",
+  "id": "explorer-plus",
+  "name": "Explorer Plus",
   "version": "1.0.0",
-  "description": "Custom extension for Config Studio built with official plugin template",
-  "author": "Author Name <author@example.com>",
-  "license": "MIT",
-  "icon": "puzzle",
+  "description": "Расширенный буфер обмена в проводнике (Ctrl+C / Ctrl+X / Ctrl+V при фокусе на дереве файлов), мультивыбор через Ctrl+Click, вставка с постфиксом _copy и групповые операции над файлами",
+  "author": "Config Studio Team",
+  "homepage": "https://github.com/config-studio/config-studio-explorer-plus",
+  "icon": "files",
   "entry": "main.js",
   "css": "style.css",
   "styles": ["style.css"],
   "permissions": [
+    "contextmenu",
     "fs.read",
-    "fs.write",
-    "ui.panels",
-    "toolbar",
-    "contextmenu"
+    "fs.write"
   ],
+  "fileMatches": ["*"],
   "locales": {
     "ru": {
-      "name": "Мой плагин",
-      "description": "Пользовательское расширение для Config Studio"
+      "name": "Explorer Plus",
+      "description": "Буфер обмена проводника (Ctrl+C/X/V), мультивыбор Ctrl+Click и вставка файлов с постфиксом"
     },
     "en": {
-      "name": "My Custom Plugin",
-      "description": "Custom extension for Config Studio"
+      "name": "Explorer Plus",
+      "description": "File Explorer Clipboard (Ctrl+C/X/V), Ctrl+Click multi-select, and file paste with postfix collision resolution"
     }
   },
-  "minAppVersion": "2.3.6",
-  "tags": ["template", "custom"]
+  "settings": [
+    {
+      "id": "pastePostfix",
+      "label": "Постфикс при вставке копии",
+      "description": "Добавляется к имени файла при совпадении или копировании в ту же папку",
+      "type": "string",
+      "default": "_copy"
+    }
+  ],
+  "minAppVersion": "2.3.6"
 }
