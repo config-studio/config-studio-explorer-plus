@@ -27,6 +27,14 @@ var ConfigStudioCustomPlugin = (() => {
     isExplorerFocusActive: () => isExplorerFocusActive
   });
 
+  // node_modules/@config-studio/plugin-sdk/dist/index.mjs
+  function getCS() {
+    if (typeof window !== "undefined" && window.ConfigStudio) {
+      return window.ConfigStudio;
+    }
+    return globalThis.ConfigStudio;
+  }
+
   // src/clipboard.ts
   function getParentDir(filePath) {
     const norm = filePath.replace(/\\/g, "/").replace(/\/+$/, "");
@@ -119,7 +127,7 @@ var ConfigStudioCustomPlugin = (() => {
     return (typeof window !== "undefined" ? window.__CS_EXPLORER_SELECTION__ : void 0) || void 0;
   }
   function setClipboardItems(mode, items) {
-    const cs = (typeof window !== "undefined" ? window.ConfigStudio : void 0) || globalThis.ConfigStudio;
+    const cs = getCS();
     if (items.length === 0) {
       cs?.showNotification?.("\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u0438\u043B\u0438 \u043D\u0435\u0441\u043A\u043E\u043B\u044C\u043A\u043E \u0444\u0430\u0439\u043B\u043E\u0432 (Ctrl+Click)", "info");
       return;
@@ -133,14 +141,14 @@ var ConfigStudioCustomPlugin = (() => {
     cs?.showNotification?.(`${verb}: ${items.length} \u0444\u0430\u0439\u043B(\u043E\u0432)`, "info");
   }
   async function pasteClipboard(target) {
-    const cs = (typeof window !== "undefined" ? window.ConfigStudio : void 0) || globalThis.ConfigStudio;
+    const cs = getCS();
     if (!clipboard || clipboard.items.length === 0) {
       cs?.showNotification?.("\u0411\u0443\u0444\u0435\u0440 \u043E\u0431\u043C\u0435\u043D\u0430 \u043F\u0440\u043E\u0432\u043E\u0434\u043D\u0438\u043A\u0430 \u043F\u0443\u0441\u0442", "info");
       return;
     }
     const dest = resolvePasteDestination(target, getGlobalSelection());
     const settings = await cs?.getPluginSettings?.(PLUGIN_ID).catch(() => ({})) || {};
-    const postfix = settings.pastePostfix || "_copy";
+    const postfix = String(settings.pastePostfix || "_copy");
     const existingNames = await listDirNames(dest.dir, dest.root).catch(() => /* @__PURE__ */ new Set());
     let doneCount = 0;
     for (const item of clipboard.items) {
@@ -203,7 +211,7 @@ var ConfigStudioCustomPlugin = (() => {
     return typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm(message) : false;
   }
   async function deleteSelectedFiles(items) {
-    const cs = (typeof window !== "undefined" ? window.ConfigStudio : void 0) || globalThis.ConfigStudio;
+    const cs = getCS();
     if (items.length === 0) return;
     const confirmed = await confirmBatchDelete(cs, items.length);
     if (!confirmed) return;
@@ -225,7 +233,7 @@ var ConfigStudioCustomPlugin = (() => {
     return Boolean(active.closest('[data-cs-explorer="true"]'));
   }
   function initializePlugin(manifest) {
-    const cs = (typeof window !== "undefined" ? window.ConfigStudio : void 0) || globalThis.ConfigStudio;
+    const cs = getCS();
     if (!cs) {
       console.warn("[Explorer Plus] ConfigStudio API not found.");
       return;
@@ -295,7 +303,7 @@ var ConfigStudioCustomPlugin = (() => {
         }
       });
     }
-    console.log("[Explorer Plus v1.0.0] Loaded.");
+    console.log("[Explorer Plus v1.0.2] Loaded.");
   }
   if (typeof window !== "undefined") {
     initializePlugin();

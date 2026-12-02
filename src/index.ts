@@ -1,3 +1,4 @@
+import { getCS } from '@config-studio/plugin-sdk';
 import {
   ExplorerClipboardState,
   extractTargetFilesFromContext,
@@ -41,7 +42,7 @@ function getGlobalSelection(): any {
 }
 
 function setClipboardItems(mode: 'copy' | 'cut', items: SelectedExplorerItem[]): void {
-  const cs = (typeof window !== 'undefined' ? (window as any).ConfigStudio : undefined) || (globalThis as any).ConfigStudio;
+  const cs = getCS();
   if (items.length === 0) {
     cs?.showNotification?.('Выберите один или несколько файлов (Ctrl+Click)', 'info');
     return;
@@ -56,15 +57,15 @@ function setClipboardItems(mode: 'copy' | 'cut', items: SelectedExplorerItem[]):
 }
 
 async function pasteClipboard(target?: any): Promise<void> {
-  const cs = (typeof window !== 'undefined' ? (window as any).ConfigStudio : undefined) || (globalThis as any).ConfigStudio;
+  const cs = getCS();
   if (!clipboard || clipboard.items.length === 0) {
     cs?.showNotification?.('Буфер обмена проводника пуст', 'info');
     return;
   }
 
   const dest = resolvePasteDestination(target, getGlobalSelection());
-  const settings = await cs?.getPluginSettings?.(PLUGIN_ID).catch(() => ({})) || {};
-  const postfix = settings.pastePostfix || '_copy';
+  const settings: Record<string, any> = (await cs?.getPluginSettings?.(PLUGIN_ID).catch(() => ({}))) || {};
+  const postfix = String(settings.pastePostfix || '_copy');
 
   const existingNames = await listDirNames(dest.dir, dest.root).catch(() => new Set<string>());
   let doneCount = 0;
@@ -138,7 +139,7 @@ export async function confirmBatchDelete(cs: any, count: number): Promise<boolea
 }
 
 export async function deleteSelectedFiles(items: SelectedExplorerItem[]): Promise<void> {
-  const cs = (typeof window !== 'undefined' ? (window as any).ConfigStudio : undefined) || (globalThis as any).ConfigStudio;
+  const cs = getCS();
   if (items.length === 0) return;
   const confirmed = await confirmBatchDelete(cs, items.length);
   if (!confirmed) return;
@@ -163,7 +164,7 @@ export function isExplorerFocusActive(): boolean {
 }
 
 export function initializePlugin(manifest?: { id?: string; name?: string; version?: string }): void {
-  const cs = (typeof window !== 'undefined' ? (window as any).ConfigStudio : undefined) || (globalThis as any).ConfigStudio;
+  const cs = getCS();
   if (!cs) {
     console.warn('[Explorer Plus] ConfigStudio API not found.');
     return;
@@ -177,8 +178,8 @@ export function initializePlugin(manifest?: { id?: string; name?: string; versio
     group: 'clipboard',
     order: 10,
     shortcut: 'Ctrl+C',
-    isVisible: (target: any) => extractTargetFilesFromContext(target, getGlobalSelection()).length > 0,
-    onClick: (target: any) => setClipboardItems('copy', extractTargetFilesFromContext(target, getGlobalSelection()))
+    isVisible: (target) => extractTargetFilesFromContext(target, getGlobalSelection()).length > 0,
+    onClick: (target) => setClipboardItems('copy', extractTargetFilesFromContext(target, getGlobalSelection()))
   });
 
   cs.registerContextMenu?.({
@@ -188,8 +189,8 @@ export function initializePlugin(manifest?: { id?: string; name?: string; versio
     group: 'clipboard',
     order: 20,
     shortcut: 'Ctrl+X',
-    isVisible: (target: any) => extractTargetFilesFromContext(target, getGlobalSelection()).length > 0,
-    onClick: (target: any) => setClipboardItems('cut', extractTargetFilesFromContext(target, getGlobalSelection()))
+    isVisible: (target) => extractTargetFilesFromContext(target, getGlobalSelection()).length > 0,
+    onClick: (target) => setClipboardItems('cut', extractTargetFilesFromContext(target, getGlobalSelection()))
   });
 
   cs.registerContextMenu?.({
@@ -200,7 +201,7 @@ export function initializePlugin(manifest?: { id?: string; name?: string; versio
     order: 30,
     shortcut: 'Ctrl+V',
     isVisible: () => Boolean(clipboard && clipboard.items.length > 0),
-    onClick: (target: any) => pasteClipboard(target).catch(err => cs.showNotification?.(err.message, 'error'))
+    onClick: (target) => pasteClipboard(target).catch(err => cs.showNotification?.(err.message, 'error'))
   });
 
   cs.registerContextMenu?.({
@@ -209,8 +210,8 @@ export function initializePlugin(manifest?: { id?: string; name?: string; versio
     label: '🗑️ Удалить выбранные (Ctrl+Click)',
     group: 'danger',
     order: 90,
-    isVisible: (target: any) => extractTargetFilesFromContext(target, getGlobalSelection()).length > 1,
-    onClick: (target: any) => deleteSelectedFiles(extractTargetFilesFromContext(target, getGlobalSelection())).catch(err => cs.showNotification?.(err.message, 'error'))
+    isVisible: (target) => extractTargetFilesFromContext(target, getGlobalSelection()).length > 1,
+    onClick: (target) => deleteSelectedFiles(extractTargetFilesFromContext(target, getGlobalSelection())).catch(err => cs.showNotification?.(err.message, 'error'))
   });
 
   // Focus-aware hotkeys (Ctrl+C, Ctrl+X, Ctrl+V) strictly scoped to File Explorer focus
@@ -242,7 +243,7 @@ export function initializePlugin(manifest?: { id?: string; name?: string; versio
     });
   }
 
-  console.log('[Explorer Plus v1.0.0] Loaded.');
+  console.log('[Explorer Plus v1.0.2] Loaded.');
 }
 
 if (typeof window !== 'undefined') {
