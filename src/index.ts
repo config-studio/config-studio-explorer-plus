@@ -121,10 +121,27 @@ async function pasteClipboard(target?: any): Promise<void> {
   cs?.showNotification?.(`Вставлено файлов: ${doneCount}`, 'success');
 }
 
-async function deleteSelectedFiles(items: SelectedExplorerItem[]): Promise<void> {
+export async function confirmBatchDelete(cs: any, count: number): Promise<boolean> {
+  const message = `Удалить выбранные файлы (${count} шт.)?`;
+  if (typeof cs?.ui?.confirm === 'function') {
+    return Boolean(await cs.ui.confirm({
+      title: 'Удаление файлов',
+      message,
+      confirmText: 'Удалить',
+      cancelText: 'Отмена',
+      variant: 'danger'
+    }));
+  }
+  return typeof window !== 'undefined' && typeof window.confirm === 'function'
+    ? window.confirm(message)
+    : false;
+}
+
+export async function deleteSelectedFiles(items: SelectedExplorerItem[]): Promise<void> {
   const cs = (typeof window !== 'undefined' ? (window as any).ConfigStudio : undefined) || (globalThis as any).ConfigStudio;
   if (items.length === 0) return;
-  if (!window.confirm(`Удалить выбранные файлы (${items.length} шт.)?`)) return;
+  const confirmed = await confirmBatchDelete(cs, items.length);
+  if (!confirmed) return;
 
   for (const item of items) {
     await apiJson('/api/fs/delete', {

@@ -21,6 +21,8 @@ var ConfigStudioCustomPlugin = (() => {
   // src/index.ts
   var index_exports = {};
   __export(index_exports, {
+    confirmBatchDelete: () => confirmBatchDelete,
+    deleteSelectedFiles: () => deleteSelectedFiles,
     initializePlugin: () => initializePlugin,
     isExplorerFocusActive: () => isExplorerFocusActive
   });
@@ -187,10 +189,24 @@ var ConfigStudioCustomPlugin = (() => {
     await cs?.refreshFiles?.();
     cs?.showNotification?.(`\u0412\u0441\u0442\u0430\u0432\u043B\u0435\u043D\u043E \u0444\u0430\u0439\u043B\u043E\u0432: ${doneCount}`, "success");
   }
+  async function confirmBatchDelete(cs, count) {
+    const message = `\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u0444\u0430\u0439\u043B\u044B (${count} \u0448\u0442.)?`;
+    if (typeof cs?.ui?.confirm === "function") {
+      return Boolean(await cs.ui.confirm({
+        title: "\u0423\u0434\u0430\u043B\u0435\u043D\u0438\u0435 \u0444\u0430\u0439\u043B\u043E\u0432",
+        message,
+        confirmText: "\u0423\u0434\u0430\u043B\u0438\u0442\u044C",
+        cancelText: "\u041E\u0442\u043C\u0435\u043D\u0430",
+        variant: "danger"
+      }));
+    }
+    return typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm(message) : false;
+  }
   async function deleteSelectedFiles(items) {
     const cs = (typeof window !== "undefined" ? window.ConfigStudio : void 0) || globalThis.ConfigStudio;
     if (items.length === 0) return;
-    if (!window.confirm(`\u0423\u0434\u0430\u043B\u0438\u0442\u044C \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0435 \u0444\u0430\u0439\u043B\u044B (${items.length} \u0448\u0442.)?`)) return;
+    const confirmed = await confirmBatchDelete(cs, items.length);
+    if (!confirmed) return;
     for (const item of items) {
       await apiJson("/api/fs/delete", {
         method: "DELETE",
